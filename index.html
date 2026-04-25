@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisionAI Studio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:linear-gradient(135deg,#0a0a0f,#0d1117,#0a0f1a);font-family:'Segoe UI',sans-serif;color:#e8e8f0;padding:20px}
+.container{max-width:600px;margin:0 auto}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#633cff,#00c8b4);display:flex;align-items:center;justify-content:center;font-size:20px}
+h1{font-size:24px;font-weight:800;background:linear-gradient(90deg,#fff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{color:#666;font-size:13px;margin-bottom:24px}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,0.04);padding:5px;border-radius:14px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.06)}
+.tab{flex:1;padding:9px 6px;border-radius:10px;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.2s;background:transparent;color:#555}
+.tab.active{background:linear-gradient(135deg,#633cff,#4f46e5);color:#fff;box-shadow:0 4px 15px rgba(99,60,255,0.4)}
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:20px;margin-bottom:14px}
+label{font-size:12px;color:#aaa;font-weight:600;display:block;margin-bottom:8px}
+textarea,input[type=text],input[type=password]{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 14px;color:#e8e8f0;font-size:13px;font-family:inherit;outline:none;resize:vertical}
+textarea{min-height:80px;line-height:1.6}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.style-btn{padding:9px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.02);color:#666;font-size:12px;cursor:pointer;transition:all 0.2s;font-family:inherit}
+.style-btn.active{border-color:rgba(99,60,255,0.7);background:rgba(99,60,255,0.2);color:#c4b5fd;font-weight:600}
+.durations{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.dur-btn{padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.02);color:#666;font-size:13px;cursor:pointer;transition:all 0.2s;font-family:inherit}
+.dur-btn.active{border-color:rgba(0,200,180,0.7);background:rgba(0,200,180,0.15);color:#00c8b4;font-weight:700}
+.api-btns{display:flex;gap:8px;margin-bottom:12px}
+.api-btn{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.02);cursor:pointer;text-align:left}
+.api-btn.active{border-color:rgba(99,60,255,0.6);background:rgba(99,60,255,0.15)}
+.api-btn .name{color:#555;font-weight:700;font-size:12px;font-family:inherit;margin-bottom:2px}
+.api-btn.active .name{color:#c4b5fd}
+.api-btn .info{color:#444;font-size:10px;font-family:inherit}
+.generate-btn{width:100%;padding:16px;border-radius:14px;border:none;background:linear-gradient(135deg,#633cff,#4f46e5,#00c8b4);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(99,60,255,0.4);font-family:inherit;margin-top:4px}
+.generate-btn:disabled{background:rgba(99,60,255,0.3);box-shadow:none;cursor:not-allowed}
+.progress-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;margin-top:12px}
+.progress-bar-bg{background:rgba(255,255,255,0.06);border-radius:8px;height:5px;margin-top:8px}
+.progress-bar{height:100%;background:linear-gradient(90deg,#633cff,#00c8b4);border-radius:8px;transition:width 0.8s ease}
+.progress-top{display:flex;justify-content:space-between;font-size:12px}
+.status-text{color:#aaa}
+.percent{color:#a78bfa;font-weight:700}
+.error{background:rgba(255,60,60,0.1);border:1px solid rgba(255,60,60,0.3);border-radius:10px;padding:10px 14px;color:#ff8080;font-size:12px;margin-top:10px}
+.result-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:20px;text-align:center}
+.result-title{font-size:20px;font-weight:700;background:linear-gradient(90deg,#a78bfa,#00c8b4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0 16px}
+video{width:100%;border-radius:12px;margin-bottom:14px}
+.result-btns{display:flex;gap:10px}
+.download-btn{flex:1;padding:12px;border-radius:12px;background:linear-gradient(135deg,#633cff,#4f46e5);color:#fff;font-size:13px;font-weight:700;text-decoration:none;text-align:center;font-family:inherit}
+.new-btn{flex:1;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#aaa;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.warning{font-size:11px;color:#f59e0b;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:6px 10px;margin-top:8px}
+.secure-note{font-size:11px;color:#555;background:rgba(0,200,180,0.06);border:1px solid rgba(0,200,180,0.15);border-radius:8px;padding:7px 10px;margin-top:10px}
+.img-upload{border:2px dashed rgba(255,255,255,0.1);border-radius:12px;padding:24px;text-align:center;cursor:pointer;color:#555;font-size:13px;margin-top:4px}
+.img-upload.has-img{border-color:rgba(99,60,255,0.5);background:rgba(99,60,255,0.05)}
+.img-upload img{max-height:140px;border-radius:8px;max-width:100%}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">🎬</div>
+    <h1>VisionAI Studio</h1>
+  </div>
+  <p class="subtitle">Text और Image से शानदार Animation Videos बनाएं</p>
+
+  <div id="main-section">
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('text')">✍️ Text से Video</button>
+      <button class="tab" onclick="setTab('image')">🖼️ Image से Video</button>
+      <button class="tab" onclick="setTab('both')">⚡ दोनों</button>
+    </div>
+
+    <div class="card">
+      <!-- Text Input -->
+      <div id="text-section">
+        <label>अपना video describe करें</label>
+        <textarea id="prompt" placeholder="एक dragon रात को neon शहर के ऊपर उड़ रहा है, cinematic lighting..."></textarea>
+      </div>
+
+      <!-- Image Upload -->
+      <div id="image-section" class="hidden" style="margin-top:14px">
+        <label>Image Upload करें</label>
+        <div class="img-upload" id="upload-box" onclick="document.getElementById('img-input').click()">
+          <div id="upload-placeholder">📁 यहाँ tap करें और image चुनें</div>
+          <img id="img-preview" class="hidden" alt="preview">
+        </div>
+        <input type="file" id="img-input" accept="image/*" class="hidden" onchange="handleImage(this)">
+      </div>
+
+      <!-- Style -->
+      <div style="margin-top:16px">
+        <label>Animation Style</label>
+        <div class="styles">
+          <button class="style-btn active" onclick="setStyle(this,'cinematic')">🎬 Cinematic</button>
+          <button class="style-btn" onclick="setStyle(this,'anime')">⛩️ Anime</button>
+          <button class="style-btn" onclick="setStyle(this,'realistic')">📷 Realistic</button>
+          <button class="style-btn" onclick="setStyle(this,'cartoon')">🎨 Cartoon</button>
+          <button class="style-btn" onclick="setStyle(this,'3d')">💎 3D Render</button>
+          <button class="style-btn" onclick="setStyle(this,'watercolor')">🖌️ Watercolor</button>
+        </div>
+      </div>
+
+      <!-- Duration -->
+      <div style="margin-top:16px">
+        <label>Duration (seconds)</label>
+        <div class="durations">
+          <button class="dur-btn" onclick="setDur(this,3)">3s</button>
+          <button class="dur-btn active" onclick="setDur(this,5)">5s</button>
+          <button class="dur-btn" onclick="setDur(this,8)">8s</button>
+          <button class="dur-btn" onclick="setDur(this,10)">10s</button>
+          <button class="dur-btn" onclick="setDur(this,15)">15s</button>
+          <button class="dur-btn" onclick="setDur(this,20)">20s</button>
+          <button class="dur-btn" onclick="setDur(this,25)">25s</button>
+          <button class="dur-btn" onclick="setDur(this,30)">30s</button>
+        </div>
+        <div class="warning hidden" id="dur-warning">⚠️ लंबे videos में ज़्यादा time और credits लगते हैं।</div>
+      </div>
+    </div>
+
+    <!-- API Settings -->
+    <div class="card">
+      <label>API Provider चुनें</label>
+      <div class="api-btns">
+        <button class="api-btn active" id="btn-replicate" onclick="setApi('replicate')">
+          <div class="name">🔁 Replicate</div>
+          <div class="info">किफायती, open-source</div>
+        </button>
+        <button class="api-btn" id="btn-runway" onclick="setApi('runway')">
+          <div class="name">🛫 Runway ML</div>
+          <div class="info">Professional grade</div>
+        </button>
+      </div>
+      <label>API Key</label>
+      <input type="password" id="api-key" placeholder="अपनी API key यहाँ डालें...">
+      <div class="secure-note">🔐 आपकी key सिर्फ इस browser में रहती है — कहीं save नहीं होती।</div>
+    </div>
+
+    <div class="error hidden" id="error-box"></div>
+    <button class="generate-btn" id="gen-btn" onclick="generate()">🚀 Video बनाएं</button>
+
+    <div class="progress-card hidden" id="progress-card">
+      <div class="progress-top">
+        <span class="status-text" id="status-text">शुरू हो रहा है...</span>
+        <span class="percent" id="percent-text">0%</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card hidden" id="result-section">
+    <div style="font-size:44px">🎉</div>
+    <div class="result-title">आपकी Video तैयार है!</div>
+    <video id="result-video" controls autoplay loop></video>
+    <div class="result-btns">
+      <a id="download-btn" href="#" download="visionai-video.mp4" class="download-btn">⬇️ Download करें</a>
+      <button class="new-btn" onclick="reset()">✨ नई Video</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let activeTab = 'text';
+let activeStyle = 'cinematic';
+let activeDur = 5;
+let activeApi = 'replicate';
+let imgBase64 = null;
+
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['text','image','both'][i] === tab);
+  });
+  document.getElementById('text-section').classList.toggle('hidden', tab === 'image');
+  document.getElementById('image-section').classList.toggle('hidden', tab === 'text');
+  if (tab === 'both') {
+    document.getElementById('text-section').classList.remove('hidden');
+    document.getElementById('image-section').classList.remove('hidden');
+  }
+}
+
+function setStyle(el, s) {
+  activeStyle = s;
+  document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setDur(el, d) {
+  activeDur = d;
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('dur-warning').classList.toggle('hidden', d <= 10);
+}
+
+function setApi(api) {
+  activeApi = api;
+  document.getElementById('btn-replicate').classList.toggle('active', api === 'replicate');
+  document.getElementById('btn-runway').classList.toggle('active', api === 'runway');
+}
+
+function handleImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    imgBase64 = e.target.result;
+    document.getElementById('img-preview').src = imgBase64;
+    document.getElementById('img-preview').classList.remove('hidden');
+    document.getElementById('upload-placeholder').classList.add('hidden');
+    document.getElementById('upload-box').classList.add('has-img');
+  };
+  reader.readAsDataURL(file);
+}
+
+function setProgress(pct, msg) {
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('percent-text').textContent = pct + '%';
+  document.getElementById('status-text').textContent = msg;
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-box');
+  el.textContent = '⚠️ ' + msg;
+  el.classList.remove('hidden');
+}
+
+async function pollReplicate(id, apiKey) {
+  while (true) {
+    await new Promise(r => setTimeout(r, 3000));
+    const res = await fetch('https://api.replicate.com/v1/predictions/' + id, {
+      headers: { 'Authorization': 'Token ' + apiKey }
+    });
+    const data = await res.json();
+    if (data.status === 'succeeded') return Array.isArray(data.output) ? data.output[0] : data.output;
+    if (data.status === 'failed') throw new Error('Generation failed: ' + (data.error || 'Unknown error'));
+    if (data.status === 'processing') setProgress(70, 'Animation render हो रही है...');
+  }
+}
+
+async function pollRunway(id, apiKey) {
+  while (true) {
+    await new Promise(r => setTimeout(r, 3000));
+    const res = await fetch('https://api.dev.runwayml.com/v1/tasks/' + id, {
+      headers: { 'Authorization': 'Bearer ' + apiKey, 'X-Runway-Version': '2024-11-06' }
+    });
+    const data = await res.json();
+    if (data.status === 'SUCCEEDED') return data.output?.[0];
+    if (data.status === 'FAILED') throw new Error('Runway generation failed');
+    if (data.status === 'RUNNING') setProgress(70, 'Animation render हो रही है...');
+  }
+}
+
+async function generate() {
+  const apiKey = document.getElementById('api-key').value.trim();
+  const prompt = document.getElementById('prompt').value.trim();
+  document.getElementById('error-box').classList.add('hidden');
+
+  if (!apiKey) { showError('API Key डालें!'); return; }
+  if (activeTab !== 'image' && !prompt) { showError('Video describe करें!'); return; }
+  if (activeTab !== 'text' && !imgBase64) { showError('Image upload करें!'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ बना रहे हैं...';
+  document.getElementById('progress-card').classList.remove('hidden');
+  setProgress(10, 'शुरू हो रहा है...');
+
+  try {
+    let videoUrl;
+
+    if (activeApi === 'replicate') {
+      setProgress(20, 'Replicate से connect हो रहे हैं...');
+      const useImage = activeTab !== 'text' && imgBase64;
+      const model = useImage
+        ? '3f0457e4619daac51203dedb472816fd4af51f3149fa7a9e0b5ffcf1b8172438'
+        : '9f747673945c62801b13b84701c783929c0ee784e4748ec062204894dda1a351';
+      const input = useImage
+        ? { input_image: imgBase64, motion_bucket_id: 127, fps: 8 }
+        : { prompt: activeStyle + ' style: ' + prompt, num_frames: activeDur * 8, width: 1024, height: 576 };
+
+      const res = await fetch('https://api.replicate.com/v1/predictions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Token ' + apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: model, input })
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Replicate error: ' + res.status); }
+      const pred = await res.json();
+      setProgress(45, 'Frames process हो रही हैं...');
+      videoUrl = await pollReplicate(pred.id, apiKey);
+
+    } else {
+      setProgress(20, 'Runway ML से connect हो रहे हैं...');
+      const body = {
+        model: 'gen3a_turbo',
+        promptText: activeStyle + ' style: ' + prompt,
+        duration: activeDur <= 5 ? 5 : activeDur <= 10 ? 10 : 10,
+        ratio: '1280:768'
+      };
+      if (activeTab !== 'text' && imgBase64) body.promptImage = imgBase64;
+
+      const res = await fetch('https://api.dev.runwayml.com/v1/image_to_video', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'X-Runway-Version': '2024-11-06' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.message || 'Runway error: ' + res.status); }
+      const task = await res.json();
+      setProgress(45, 'Frames process हो रही हैं...');
+      videoUrl = await pollRunway(task.id, apiKey);
+    }
+
+    setProgress(100, 'Video तैयार है! 🎉');
+    await new Promise(r => setTimeout(r, 600));
+
+    document.getElementById('main-section').classList.add('hidden');
+    document.getElementById('result-section').classList.remove('hidden');
+    document.getElementById('result-video').src = videoUrl;
+    document.getElementById('download-btn').href = videoUrl;
+
+  } catch (err) {
+    showError(err.message);
+    setProgress(0, '');
+    document.getElementById('progress-card').classList.add('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚀 Video बनाएं';
+  }
+}
+
+function reset() {
+  document.getElementById('main-section').classList.remove('hidden');
+  document.getElementById('result-section').classList.add('hidden');
+  document.getElementById('prompt').value = '';
+  document.getElementById('progress-card').classList.add('hidden');
+  imgBase64 = null;
+}
+</script>
+</body>
+  </html>
+  
